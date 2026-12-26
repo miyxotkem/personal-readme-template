@@ -85,11 +85,6 @@ REPO/
 - Something you can do now that you couldn't before
 - Something you'd do differently next time
 
-## What's next
-
-- [ ] The next thing to build
-- [ ] A known bug or limit, and when it shows up
-
 ## Questions and ideas
 
 Found a bug or have a suggestion? [Open an issue](https://github.com/USERNAME/REPO/issues).
