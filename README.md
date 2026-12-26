@@ -97,3 +97,6 @@ Found a bug or have a suggestion? [Open an issue](https://github.com/USERNAME/RE
 ## Credits
 
 Libraries, artwork, tutorials and people that helped, with links.
+
+<!-- Say how others may use your code. For MIT, add a LICENSE file to match. -->
+Free to use under the [MIT license](LICENSE).
