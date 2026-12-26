@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>README image maker</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 860px; margin: 32px auto; padding: 0 20px; color: #222; background: #fff }
+  h1 { font-size: 24px; margin: 0 }
+  .controls { display: flex; flex-wrap: wrap; gap: 20px; align-items: end; margin: 24px 0 }
+  label { display: grid; gap: 4px; font-size: 14px }
+  input, select, button { font: inherit }
+  input[type=color] { width: 72px; height: 36px }
+  button { padding: 6px 18px }
+  canvas { width: 100%; border-radius: 6px }
+</style>
+<h1>README image maker</h1>
+<p>Choose a screenshot, or paste one with Ctrl+V. It stays on your computer.</p>
+<div class="controls">
+  <label>Screenshot <input type="file" id="file" accept="image/*"></label>
+  <label>Background <input type="color" id="color" value="#f5c4b3"></label>
+  <label>Use it for
+    <select id="name">
+      <option value="hero.png">Top of the page</option>
+      <option value="detail-1.png">Closer look, left</option>
+      <option value="detail-2.png">Closer look, right</option>
+    </select>
+  </label>
+  <button id="save">Save image</button>
+</div>
+<p id="msg" role="status"></p>
+<canvas id="c" width="1600" height="840" role="img" aria-label="Preview of the finished image"></canvas>
+<script>
+  const $ = id => document.getElementById(id), g = $('c').getContext('2d'), W = 1600, H = 840, TOP = 110
+  let shot
+
+  function draw() {
+    const r = shot ? shot.width / shot.height : 1.6
+    // Wide enough to run off the bottom edge; very wide screenshots are centred instead.
+    const w = Math.min(1440, Math.max(r < 1 ? 560 : 1200, (H - TOP) * r)), h = w / r
+    const bleeds = h > H - TOP - 1, x = (W - w) / 2, y = bleeds ? TOP : (H - h) / 2
+    g.fillStyle = $('color').value
+    g.fillRect(0, 0, W, H)
+    g.save()
+    g.beginPath()
+    g.roundRect(x, y, w, h, bleeds ? [20, 20, 0, 0] : 20)
+    g.clip()
+    g.fillStyle = '#fff'
+    g.fillRect(x, y, w, h)
+    if (shot) g.drawImage(shot, x, y, w, h)
+    else {
+      g.fillStyle = '#555'
+      g.font = '44px system-ui, sans-serif'
+      g.textAlign = 'center'
+      g.fillText('Your screenshot goes here', W / 2, 490)
+    }
+    g.restore()
+  }
+
+  async function load(file) {
+    if (!file) return
+    try { shot = await createImageBitmap(file); $('msg').textContent = '' }
+    catch { $('msg').textContent = "That file couldn't be opened as an image. Try a PNG or JPG." }
+    draw()
+  }
+
+  $('file').onchange = e => load(e.target.files[0])
+  addEventListener('paste', e => load([...e.clipboardData.files].find(f => f.type.startsWith('image/'))))
+  $('color').oninput = draw
+  $('save').onclick = () => $('c').toBlob(b => {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(b)
+    a.download = $('name').value
+    a.click()
+    $('msg').textContent = `Saved ${a.download} to your downloads. Move it into the assets folder.`
+  })
+  draw()
+</script>
+</html>
